@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Student Lifestyle Dashboard</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+
+        .card {
+            border-radius: 12px;
+        }
+
+        .kpi-card {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .kpi-label {
+            font-size: 1rem;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container py-4">
+
+        <h1 class="text-center fw-bold mb-4">Student Lifestyle Analysis Dashboard</h1>
+
+        <div class="row mb-4">
+            <div class="col-md-10 offset-md-1">
+                <p class="lead text-center text-muted">
+                    Welcome to the <strong>Student Lifestyle Analysis Dashboard</strong> – a cutting-edge analytics
+                    platform designed to decode the hidden patterns behind academic success. By leveraging
+                    <strong>advanced data visualization</strong> and <strong>machine learning algorithms</strong>, we
+                    transform raw student lifestyle data into actionable insights. Whether you're an educator, student,
+                    or researcher, our tool empowers you to understand how sleep, study habits, and stress levels
+                    converge to impact performance, enabling data-driven decisions for a balanced and successful
+                    academic journey.
+                </p>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card kpi-card shadow-sm">
+                    <div class="kpi-value">{{ metrics.total_students }}</div>
+                    <div class="kpi-label">Total Students</div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card kpi-card shadow-sm">
+                    <div class="kpi-value">{{ metrics.avg_sleep }}</div>
+                    <div class="kpi-label">Avg Sleep (hrs)</div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card kpi-card shadow-sm">
+                    <div class="kpi-value">{{ metrics.avg_study }}</div>
+                    <div class="kpi-label">Avg Study (hrs)</div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card kpi-card shadow-sm">
+                    <div class="kpi-value">{{ metrics.avg_stress }}</div>
+                    <div class="kpi-label">Avg Stress Level</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm p-3">
+                    <h5>Sleep Hours Distribution</h5>
+                    <canvas id="sleepChart"></canvas>
+                    <p class="text-muted mt-2 small">
+                        <strong>Insight:</strong> Visualizes the frequency of different sleep durations to identify
+                        common sleep patterns among students.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm p-3">
+                    <h5>Study Hours vs Grades</h5>
+                    <canvas id="studyChart"></canvas>
+                    <p class="text-muted mt-2 small">
+                        <strong>Comparison:</strong> Plots study duration against academic performance to reveal if more
+                        study time correlates with higher grades.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm p-3">
+                    <h5>Stress Level vs Grades</h5>
+                    <canvas id="stressChart"></canvas>
+                    <p class="text-muted mt-2 small">
+                        <strong>Analysis:</strong> Examines the relationship between reported stress levels and grades
+                        to highlight potential negative impacts on performance.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0">Advanced Lifestyle Analysis (Bubble Chart)</h4>
+                <div class="btn-group" role="group" aria-label="Stress Filter">
+                    <button type="button" class="btn btn-outline-primary active" onclick="filterStress('all')">Show
+                        All</button>
+                    <button type="button" class="btn btn-outline-success" onclick="filterStress('low')">Low
+                        Stress</button>
+                    <button type="button" class="btn btn-outline-warning" onclick="filterStress('moderate')">Moderate
+                        Stress</button>
+                    <button type="button" class="btn btn-outline-danger" onclick="filterStress('high')">High
+                        Stress</button>
+                </div>
+            </div>
+            <p class="text-muted">
+                <strong>Multi-variable Analysis:</strong> Compares Study Hours (X-axis) and Grades (Y-axis), while
+                bubble size represents Sleep Hours and color indicates Stress Level.
+            </p>
+            <div style="height: 400px;">
+                <canvas id="lifestyleChart"></canvas>
+            </div>
+        <div class="card shadow-sm p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0">ML Grade Prediction Analysis (Linear Regression)</h4>
+                <div class="btn-group" role="group" aria-label="ML Sort Controls">
+                    <button type="button" class="btn btn-outline-secondary active" onclick="sortMLChart('study')">Sort
+                        by Study Hours</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="sortMLChart('sleep')">Sort by Sleep
+                        Hours</button>
+                </div>
+            </div>
+            <p><strong>Model Performance:</strong> Visualizes the accuracy of our machine learning model by comparing
+                the Actual Grades (Blue) against the Predicted Grades (Red) based on lifestyle inputs.</p>
+            <div style="height: 400px;">
+                <canvas id="mlChart"></canvas>
+            </div>
+        </div>
+        <div class="card shadow-sm p-4 mb-4">
+            <h4 class="mb-3">Model Evaluation Metrics</h4>
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>MAE</td>
+                            <td>{{ eval_metrics.mae }}</td>
+                        </tr>
+                        <tr>
+                            <td>MSE</td>
+                            <td>{{ eval_metrics.mse }}</td>
+                        </tr>
+                        <tr>
+                            <td>R²</td>
+                            <td>{{ eval_metrics.r2 }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-muted mt-2 small">
+                <strong>Interpretation:</strong> Lower <strong>MAE</strong> and <strong>MSE</strong> indicate smaller
+                prediction errors; <strong>R²</strong> closer to 1.0 indicates better variance explanation on the test set.
+            </p>
+        </div>
+
+        <div class="card shadow-sm p-4 mb-4 bg-light border-primary">
+            <h4 class="mb-3 text-primary">Live GPA Calculator</h4>
+            <p class="text-muted small"><strong>Interactive Demo:</strong> Enter values to see how the model predicts
+                your GPA in real-time.</p>
+
+            <div class="row align-items-end">
+                <div class="col-md-4">
+                    <label for="inputStudy" class="form-label">Study Hours (per day)</label>
+                    <input type="number" class="form-control" id="inputStudy" placeholder="e.g. 5.0" step="0.5" min="0"
+                        max="24">
+                </div>
+                <div class="col-md-4">
+                    <label for="inputSleep" class="form-label">Sleep Hours (per day)</label>
+                    <input type="number" class="form-control" id="inputSleep" placeholder="e.g. 7.0" step="0.5" min="0"
+                        max="24">
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-primary w-100" onclick="predictGrade()">Calculate GPA</button>
+                </div>
+            </div>
+
+            <div class="mt-4 text-center" id="predictionResult" style="display: none;">
+                <h5 class="text-muted">Predicted GPA:</h5>
+                <h2 class="fw-bold text-success" id="gradeValue">--</h2>
+            </div>
+        </div>
+        <div class="card shadow-sm p-3 mt-4">
+            <h4>Dataset Summary Statistics</h4>
+            <div class="table-responsive">
+                {{ summary_table|safe }}
+            </div>
+            <p class="text-muted mt-2 small">
+                <strong>Table Explanation:</strong> This statistical summary provides a comprehensive breakdown of the
+                dataset's distribution. It calculates key metrics such as the <strong>count</strong> (number of
+                records), <strong>mean</strong> (average value), <strong>std</strong> (standard deviation/variability),
+                and <strong>percentiles</strong> (25%, 50%, 75%) for each numerical variable. By analyzing these
+                figures, we can understand the central tendencies and spread of student lifestyle factors—like sleep and
+                study hours—before exploring their correlations with academic performance.
+            </p>
+        </div>
+    </div>
+
+    </div>
+
+    <script src="/static/js/charts.js"></script>
+
+</body>
+
+</html>

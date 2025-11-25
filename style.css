@@ -1,0 +1,19 @@
+body {
+    background: #f2f5f8;
+}
+
+.card {
+    border-radius: 12px;
+}
+
+.card-title {
+    font-weight: bold;
+}
+
+.navbar-brand {
+    font-size: 1.4rem;
+}
+
+.list-group-item {
+    font-size: 1.1rem;
+}
